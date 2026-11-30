@@ -1,101 +1,41 @@
 
-import numpy as np
 import random
-import matplotlib.pyplot as plt
 
-AREA = 100
-NUM_SENSORS = 10
-RADIUS = 20
+def fitness(x):
+    return x**2
 
-POP_SIZE = 30
-MAX_ITER = 100
-PC = 0.8
-PM = 0.1
+def genetic_algorithm():
+    population_size = 10
+    generations = 50
+    mutation_rate = 0.1
 
-random.seed(42)
-np.random.seed(42)
+    population = [random.uniform(-10, 10) for _ in range(population_size)]
 
-x, y = np.meshgrid(
-    np.arange(0, AREA + 1, 5),
-    np.arange(0, AREA + 1, 5)
-)
+    for generation in range(generations):
+        population.sort(key=fitness, reverse=True)
 
-grid = np.column_stack((x.ravel(), y.ravel()))
+        new_population = population[:2]
 
-def fitness(solution):
-    distances = np.sqrt(
-        (grid[:, None, 0] - solution[None, :, 0])**2 +
-        (grid[:, None, 1] - solution[None, :, 1])**2
-    )
-    covered = np.any(distances <= RADIUS, axis=1)
-    return np.sum(covered) / len(grid) * 100
+        while len(new_population) < population_size:
+            parent1 = random.choice(population[:5])
+            parent2 = random.choice(population[:5])
 
-population = [
-    np.random.uniform(0, AREA, (NUM_SENSORS, 2))
-    for _ in range(POP_SIZE)
-]
+            child = (parent1 + parent2) / 2
 
-best_solution = None
-best_fitness = -1
+            if random.random() < mutation_rate:
+                child += random.uniform(-1, 1)
 
-initial_coverage = max(fitness(p) for p in population)
+            child = max(-10, min(10, child))
 
-for iteration in range(MAX_ITER):
+            new_population.append(child)
 
-    population.sort(key=fitness, reverse=True)
+        population = new_population
 
-    if fitness(population[0]) > best_fitness:
-        best_fitness = fitness(population[0])
-        best_solution = population[0].copy()
+    best_solution = max(population, key=fitness)
 
-    new_population = [best_solution.copy()]
+    return best_solution, fitness(best_solution)
 
-    while len(new_population) < POP_SIZE:
+best_x, best_fitness = genetic_algorithm()
 
-        p1, p2 = random.sample(population[:15], 2)
-        child = p1.copy()
-
-        if random.random() < PC:
-            mask = np.random.rand(NUM_SENSORS, 1) < 0.5
-            child = np.where(mask, p1, p2)
-
-        for i in range(NUM_SENSORS):
-            if random.random() < PM:
-                child[i] += np.random.normal(0, 5, 2)
-
-        child = np.clip(child, 0, AREA)
-        new_population.append(child)
-
-    population = new_population
-
-    if (iteration + 1) % 20 == 0:
-        print("Iteration:", iteration + 1,
-              "Coverage:", round(best_fitness, 2), "%")
-
-print("\n--- GA OPTIMIZED WSN DEPLOYMENT ---")
-print("Number of Sensors:", NUM_SENSORS)
-print("Sensing Radius:", RADIUS, "meters")
-print("Initial Coverage:", round(initial_coverage, 2), "%")
-print("Final Coverage:", round(best_fitness, 2), "%")
-
-print("\nOptimized Sensor Positions:")
-for i, (sx, sy) in enumerate(best_solution):
-    print("Sensor", i+1, ":", round(sx, 2), round(sy, 2))
-
-plt.figure(figsize=(8, 8))
-
-for i, (sx, sy) in enumerate(best_solution):
-    circle = plt.Circle((sx, sy), RADIUS,
-                        color='blue', fill=False)
-    plt.gca().add_patch(circle)
-    plt.scatter(sx, sy, color='red')
-    plt.text(sx+1, sy+1, str(i+1))
-
-plt.xlim(0, AREA)
-plt.ylim(0, AREA)
-plt.xlabel("X Coordinate")
-plt.ylabel("Y Coordinate")
-plt.title("GA Optimized WSN Deployment")
-plt.grid()
-plt.gca().set_aspect('equal')
-plt.show()
+print("Best Solution:", best_x)
+print("Maximum Fitness:", best_fitness)
