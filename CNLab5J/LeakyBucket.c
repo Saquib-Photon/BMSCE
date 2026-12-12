@@ -1,32 +1,39 @@
 
 #include <stdio.h>
 
-int min(int x, int y) {
-    return (x < y) ? x : y;
+int min(int a, int b) {
+    return (a < b) ? a : b;
 }
 
 int main() {
-    int drop = 0, mini, nsec, cap;
-    int count = 0, i, inp[25], process;
+    int cap, process, n, interval;
+    int inp[100], count = 0;
+    int drop, sent, left;
+    int i, sec = 0;
 
-    printf("Enter the bucket size:\n");
+    printf("Enter bucket size: ");
     scanf("%d", &cap);
 
-    printf("Enter the processing rate:\n");
+    printf("Enter output rate (Mbps): ");
     scanf("%d", &process);
 
-    printf("Enter the number of seconds you want to simulate:\n");
-    scanf("%d", &nsec);
+    printf("Enter number of packets: ");
+    scanf("%d", &n);
 
-    for (i = 0; i < nsec; i++) {
-        printf("Enter the size of packet entering at %d sec:\n", i + 1);
+    printf("Enter interval between packets (seconds): ");
+    scanf("%d", &interval);
+
+    for (i = 0; i < n; i++) {
+        printf("Enter packet size %d: ", i + 1);
         scanf("%d", &inp[i]);
     }
 
     printf("\nSecond | Received | Sent | Left | Dropped\n");
-    printf("------------------------------------------\n");
 
-    for (i = 0; i < nsec; i++) {
+    for (i = 0; i < n; i++) {
+        sec += interval;
+        drop = 0;
+
         count += inp[i];
 
         if (count > cap) {
@@ -34,23 +41,31 @@ int main() {
             count = cap;
         }
 
-        mini = min(count, process);
+        sent = min(count, process * interval);
+        count -= sent;
 
-        printf("%d\t %d\t %d\t %d\t %d\n",
-               i + 1, inp[i], mini, count - mini, drop);
+        printf("%6d | %8d | %4d | %4d | %7d\n",
+               sec, inp[i], sent, count, drop);
 
-        count -= mini;
-        drop = 0;
+        // Empty the bucket before the next packet arrives
+        while (i < n - 1 && count > 0) {
+            sec += interval;
+            sent = min(count, process * interval);
+            count -= sent;
+
+            printf("%6d | %8d | %4d | %4d | %7d\n",
+                   sec, 0, sent, count, 0);
+        }
     }
 
-    while (count != 0) {
-        i++;
-        mini = min(count, process);
+    // Drain the remaining bucket after the last packet
+    while (count > 0) {
+        sec += interval;
+        sent = min(count, process * interval);
+        count -= sent;
 
-        printf("%d\t 0\t %d\t %d\t 0\n",
-               i, mini, count - mini);
-
-        count -= mini;
+        printf("%6d | %8d | %4d | %4d | %7d\n",
+               sec, 0, sent, count, 0);
     }
 
     return 0;
