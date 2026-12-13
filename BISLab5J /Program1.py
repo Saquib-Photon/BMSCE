@@ -39,9 +39,7 @@ def genetic_algorithm():
             average_fitness = sum(fitness(x) for x in population) / population_size
 
             print(f"\nGeneration {generation}:")
-            print("  Population (x, fitness):")
-            for index, individual in enumerate(population, start=1):
-                print(f"    {index}. x={individual:.6f}, fitness={fitness(individual):.6f}")
+            
             print(f"  Best Solution: x={best_solution:.6f}")
             print(f"  Best Fitness: {best_fitness:.6f}")
             print(f"  Average Fitness: {average_fitness:.6f}")
