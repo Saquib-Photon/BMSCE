@@ -38,10 +38,17 @@ def cuckoo_search():
         if fitness(current_best) < fitness(best_nest):
             best_nest = current_best
 
+        if (iteration + 1) % 10 == 0:
+            print("Iterations completed:", iteration + 1)
+            print("Best Solution:", round(best_nest, 4))
+            print("Minimum Cost:", round(fitness(best_nest), 4))
+            print("-" * 40)
+
     return best_nest, fitness(best_nest)
+
 
 best_x, min_cost = cuckoo_search()
 
-print("Best Solution (x):", best_x)
-print("Minimum Cost:", min_cost)
-
+print("\nFINAL RESULT")
+print("Best Solution (x):", round(best_x, 4))
+print("Minimum Cost:", round(min_cost, 4))
