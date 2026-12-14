@@ -2,7 +2,10 @@ import argparse
 import random
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageStat
+try:
+    from PIL import Image, ImageEnhance, ImageStat
+except ImportError as error:
+    raise SystemExit("Pillow is required. Install it with: python -m pip install Pillow") from error
 
 
 def image_metrics(image):
